@@ -36,37 +36,40 @@ This project analyzes inventory valuation, stock health, unit movement, stagnati
 
 </details>
 
+
 ---
 
 ## Repository Structure
 
-* `data/` — Source/reference data files for the project.
-* `images/` — Dashboard preview screenshots (`01-inventory-valuation-stock-health.png` and `02-stock-movement-stagnation-deficit-risk.png`).
-* `sql/` — SQL scripts for creating Gold-layer inventory views (`02_gold_inventory_views.sql`) and running view/data quality checks (`01_audit_inventory_views.sql`).
-* `tableau/` — Tableau workbook (`AdventureWorks_Inventory_Analytics`)[cite: 11, 12].
+* `data/` — Source/reference data files for the project[cite: 10, 11].
+* `images/` — Dashboard preview screenshots (`01-inventory-valuation-stock-health.png` and `02-stock-movement-stagnation-deficit-risk.png`)[cite: 11].
+* `sql/` — SQL scripts for auditing source tables first (`01_audit_inventory_views.sql`) and creating Gold-layer inventory views after validation (`02_gold_inventory_views.sql`)[cite: 10].
+* `tableau/` — Tableau workbook (`AdventureWorks_Inventory_Analytics`)[cite: 10, 11].
 
 ---
 
 ## SQL Layer (`sql/`)
 
-* **`02_gold_inventory_views.sql`** — Creates or updates the `gold_inventory` views:
-  * `gold_inventory.fact_product_inventory`: Inventory keys, movement date, standardized `decimal(18, 4)` unit cost, `UnitsIn`, `UnitsOut`, `UnitsBalance`, and derived cost/valuation measures (`inventory_value`, `inbound_cost_value`, `outbound_cost_value`).
-  * `gold_inventory.dim_products`: Product attributes, pricing/cost fields, reorder and safety stock levels, status, lifecycle dates, and category/subcategory names (`COALESCE` to `'Uncategorized'` when unmapped).
-  * `gold_inventory.dim_date`: Calendar and fiscal date attributes (`CalendarYear`, `CalendarQuarter`, `CalendarSemester`, `FiscalYear`, `FiscalQuarter`, `FiscalSemester`, month, day, and week fields).
-* **`01_audit_inventory_views.sql`** — Validation and audit queries to verify row counts, null/key integrity, and view outputs across `gold_inventory`.
+The SQL workflow follows a two-step order so source tables are verified for data quality before building analytical views[cite: 10]:
+
+1. **`01_audit_inventory_views.sql`** — Runs pre-build data quality and integrity checks on the source tables before creating views, verifying row counts, null/key relationships, and clean underlying data[cite: 10].
+2. **`02_gold_inventory_views.sql`** — Creates or updates the `gold_inventory` views once source table checks pass:
+   * `gold_inventory.fact_product_inventory`: Inventory keys, movement date, standardized `decimal(18, 4)` unit cost, `UnitsIn`, `UnitsOut`, `UnitsBalance`, and derived cost/valuation measures (`inventory_value`, `inbound_cost_value`, `outbound_cost_value`).
+   * `gold_inventory.dim_products`: Product attributes, pricing/cost fields, reorder and safety stock levels, status, lifecycle dates, and category/subcategory names (`COALESCE` to `'Uncategorized'` when unmapped).
+   * `gold_inventory.dim_date`: Calendar and fiscal date attributes (`CalendarYear`, `CalendarQuarter`, `CalendarSemester`, `FiscalYear`, `FiscalQuarter`, `FiscalSemester`, month, day, and week fields).
 
 ---
 
 ## Dashboard Design & Filter Logic
 
-* **Canvas & Layout:** Fixed `1200 × 900` two-page layout with cross-page navigation buttons (`Inventory & Stock` and `Stock Movement`), consistent number formatting (`$`, compact `K`/`M`, percentages, and whole units), consolidated table rows, and per-cell reference line totals where needed to prevent overlapping labels[cite: 2].
-* **Context Filters:** `Calendar Year`, `Category Name`, and `Status` are applied in **Context** so `Top N` / `Bottom N` rankings and `FIXED` calculations evaluate accurately within the selected scope.
-* **Page & Sheet Scoping:** Global filters synchronize across views via **Selected Worksheets**, while `Stock Health Label` is scoped to stock movement and risk views on Page 2.
+* **Canvas & Layout:** Fixed `1200 × 900` two-page layout with cross-page navigation buttons (`Inventory & Stock` and `Stock Movement`), consistent number formatting (`$`, compact `K`/`M`, percentages, and whole units), consolidated table rows, and per-cell reference line totals where needed to prevent overlapping labels[cite: 2, 5, 8, 9].
+* **Context Filters:** `Calendar Year`, `Category Name`, and `Status` are applied in **Context** so `Top N` / `Bottom N` rankings and `FIXED` calculations evaluate accurately within the selected scope[cite: 7].
+* **Page & Sheet Scoping:** Global filters synchronize across views via **Selected Worksheets**, while `Stock Health Label` is scoped to stock movement and risk views on Page 2[cite: 7].
 
 ---
 
 ## How to Use
 
-1. Run `sql/02_gold_inventory_views.sql` in your SQL environment to build or refresh the `gold_inventory` views.
-2. Run `sql/01_audit_inventory_views.sql` to verify row counts and data quality across the views.
-3. Open the workbook in `tableau/` (or click the **View Live Interactive Dashboard on Tableau Public** link above) and use the top navigation buttons and filter controls to explore valuation and movement risk[cite: 11].
+1. Run `sql/01_audit_inventory_views.sql` first to audit the source tables and confirm everything is clean before building views[cite: 10].
+2. Run `sql/02_gold_inventory_views.sql` to create or refresh the `gold_inventory` views[cite: 10].
+3. Open the workbook in `tableau/` (or click the **View Live Interactive Dashboard on Tableau Public** link above) and use the top navigation buttons and filter controls to explore valuation and movement risk[cite: 2, 10, 11, 12].
