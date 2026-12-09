@@ -17,7 +17,6 @@ This project analyzes inventory valuation, stock health, unit movement, stagnati
 
 ## Dashboard Previews
 
-### 1. Inventory Valuation & Stock Health
 
 <details>
 <summary><strong>Page 1: Inventory Valuation & Stock Health (Click to expand)</strong></summary>
@@ -33,7 +32,6 @@ This project analyzes inventory valuation, stock health, unit movement, stagnati
 
 <br>
 
-### 2. Stock Movement, Stagnation & Deficit Risk
 ![Stock Movement, Stagnation & Deficit Risk](images/02-stock-movement-stagnation-deficit-risk.png)
 
 </details>
